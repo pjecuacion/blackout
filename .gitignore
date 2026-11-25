@@ -1,0 +1,3 @@
+# Built app: run build.ps1 to make it
+Blackout.exe
+*.pdb
