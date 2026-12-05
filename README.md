@@ -5,8 +5,11 @@ webcam, so the glow from the screens does not light your face.
 
 ## Use it
 
-1. Build it once (see below), then double-click `Blackout.exe`. A small monitor
-   icon appears in the tray near the clock.
+1. Download `Blackout-Setup.exe` from the
+   [latest release](https://github.com/pjecuacion/blackout/releases/latest) and
+   run it. A small monitor icon appears in the tray near the clock.
+   Windows may show a blue "Windows protected your PC" box because the file is
+   not signed: click **More info**, then **Run anyway**.
 2. Press **Ctrl + Alt + B** to black out every screen and hide the mouse pointer.
 3. Press **Ctrl + Alt + B** again, or **Esc**, to bring everything back.
 
@@ -41,6 +44,15 @@ Nothing to install. It uses the C# compiler that ships inside Windows:
 ```powershell
 .\build.ps1
 ```
+
+To make the setup file too (`dist\Blackout-Setup.exe`), install
+[Inno Setup 6](https://jrsoftware.org/isdl.php) and run:
+
+```powershell
+.\packaging\build.ps1
+```
+
+The version number lives in one place, `src\AssemblyInfo.cs`.
 
 ## Test
 

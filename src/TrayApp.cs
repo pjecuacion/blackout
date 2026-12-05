@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Reflection;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
@@ -40,6 +41,9 @@ namespace Blackout
         private ContextMenuStrip BuildMenu()
         {
             ContextMenuStrip menu = new ContextMenuStrip();
+            string version = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+            menu.Items.Add(new ToolStripMenuItem("Blackout " + version) { Enabled = false });
+            menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Black out screens\tCtrl+Alt+B", null, delegate { Toggle(); });
             menu.Items.Add(screensMenu);
             menu.Items.Add("Turn screens fully off (any mouse move wakes them)", null, delegate { sleepTimer.Start(); });
