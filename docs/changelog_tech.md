@@ -1,5 +1,18 @@
 # Changelog (technical)
 
+## [1.0.1] - 2026-12-05
+
+### Files
+
+- `LICENSE` (new): MIT.
+- `docs/EULA.txt` removed; its terms conflicted with MIT.
+- `packaging/installer.iss`: `LicenseFile` is now `..\LICENSE`, installed as `LICENSE.txt`.
+- `src/AssemblyInfo.cs`: 1.0.1.
+
+### Migration
+
+- None. Installing 1.0.1 over 1.0.0 removes the old `EULA.txt` (`[InstallDelete]`).
+
 ## [1.0.0] - 2026-12-05
 
 ### Files

@@ -61,3 +61,12 @@ Blacks out the screens for about 6 seconds and checks they are pure black:
 ```powershell
 .\tests\integration\blackout-covers.test.ps1
 ```
+
+## Privacy and licence
+
+Blackout does not collect or send any data and never uses the internet. Its
+only saved settings (which screens to skip, and whether to start with Windows)
+stay on your computer.
+
+Free and open source under the [MIT licence](LICENSE).
+
