@@ -35,7 +35,7 @@ DefaultDirName={autopf}\{#AppName}
 DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\{#AppExeName}
 SetupIconFile=..\assets\app_icon.ico
-LicenseFile=..\docs\EULA.txt
+LicenseFile=..\LICENSE
 OutputDir=..\dist
 OutputBaseFilename={#OutputName}
 Compression=lzma
@@ -52,9 +52,13 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "autostart"; Description: "Start {#AppName} when I sign in to Windows"
 Name: "desktopicon"; Description: "Create a desktop icon"; Flags: unchecked
 
+[InstallDelete]
+; The first release installed its licence under this name.
+Type: files; Name: "{app}\EULA.txt"
+
 [Files]
 Source: "..\{#AppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\docs\EULA.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"

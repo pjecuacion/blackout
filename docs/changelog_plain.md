@@ -1,5 +1,12 @@
 # Changelog (plain English)
 
+## [1.0.1] - 2026-12-05
+
+### Changed
+
+- Blackout is now open source under the MIT licence: free to use, copy and
+  change. The setup shows this licence instead of the old one.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added
