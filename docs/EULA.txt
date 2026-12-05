@@ -1,0 +1,30 @@
+BLACKOUT - LICENCE
+
+Copyright (c) 2026 pjecuacion. All rights reserved.
+
+1. Free to use
+   Blackout is free. You may install and use it on any number of your own
+   computers, for personal or work use.
+
+2. Sharing
+   You may give the unchanged setup file to other people for free. You may
+   not sell it, bundle it with paid products, or pass it off as your own.
+
+3. No warranty
+   Blackout is provided "as is", with no warranty of any kind. Use it at your
+   own risk.
+
+4. Limit of liability
+   To the fullest extent the law allows, the author is not liable for any loss
+   or damage that comes from using, or not being able to use, Blackout.
+
+5. Privacy
+   Blackout does not collect, store or send any personal data. It does not use
+   the internet. Its only saved settings (which screens to skip, and whether to
+   start with Windows) stay on your computer.
+
+6. Ending
+   You can stop using Blackout at any time by uninstalling it. This licence
+   ends if you break its terms.
+
+Website: https://princeapps.app

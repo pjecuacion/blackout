@@ -1,3 +1,5 @@
 # Built app: run build.ps1 to make it
 Blackout.exe
 *.pdb
+# Built setup file: run packaging\build.ps1 to make it
+dist/
