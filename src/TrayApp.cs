@@ -14,7 +14,10 @@ namespace Blackout
         private readonly HotkeyWindow hotkeys = new HotkeyWindow();
         private readonly Timer sleepTimer = new Timer();
         private readonly Blackouter blackouter;
-        private readonly ToolStripMenuItem screensMenu = new ToolStripMenuItem("Screens to black out");
+        private readonly ToolStripMenuItem blackoutItem = new ToolStripMenuItem("Black out screens\tCtrl+Alt+B");
+        private readonly ToolStripMenuItem dimItem = new ToolStripMenuItem("Dim screens\tCtrl+Alt+D");
+        private readonly ToolStripMenuItem dimLevelMenu = new ToolStripMenuItem("Dim level");
+        private readonly ToolStripMenuItem screensMenu = new ToolStripMenuItem("Screens to cover");
         private readonly ToolStripMenuItem autostartItem = new ToolStripMenuItem("Start with Windows");
 
         public TrayApp()
@@ -26,16 +29,28 @@ namespace Blackout
             SystemEvents.DisplaySettingsChanged += delegate { blackouter.Refresh(); };
 
             tray.Icon = MakeIcon();
-            tray.Text = "Blackout (Ctrl+Alt+B)";
+            tray.Text = "Blackout (Ctrl+Alt+B / Ctrl+Alt+D)";
             tray.ContextMenuStrip = BuildMenu();
-            tray.MouseClick += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Toggle(); };
+            tray.MouseClick += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) LeftClick(); };
             tray.Visible = true;
 
-            bool ok = hotkeys.RegisterToggle();
-            tray.ShowBalloonTip(4000, "Blackout is running", ok
-                ? "Press Ctrl + Alt + B to black out your screens. Press it again (or Esc) to bring them back."
-                : "Another app already uses Ctrl + Alt + B. Click this tray icon to black out instead; Esc brings the screens back.",
-                ok ? ToolTipIcon.Info : ToolTipIcon.Warning);
+            bool okBlackout = hotkeys.RegisterToggle();
+            bool okDim = hotkeys.RegisterDim();
+            ShowStartupTip(okBlackout, okDim);
+        }
+
+        private void ShowStartupTip(bool okBlackout, bool okDim)
+        {
+            if (okBlackout && okDim)
+            {
+                tray.ShowBalloonTip(4000, "Blackout is running",
+                    "Ctrl + Alt + B blacks out your screens (Esc exits). Ctrl + Alt + D dims them while keeping apps clickable.",
+                    ToolTipIcon.Info);
+                return;
+            }
+            tray.ShowBalloonTip(4000, "Blackout is running",
+                "Another app already uses one of the shortcuts. Right-click this tray icon to black out or dim your screens.",
+                ToolTipIcon.Warning);
         }
 
         private ContextMenuStrip BuildMenu()
@@ -44,15 +59,47 @@ namespace Blackout
             string version = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
             menu.Items.Add(new ToolStripMenuItem("Blackout " + version) { Enabled = false });
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Black out screens\tCtrl+Alt+B", null, delegate { Toggle(); });
+            blackoutItem.Click += delegate { Toggle(CoverMode.Blackout); };
+            dimItem.Click += delegate { Toggle(CoverMode.Dim); };
+            menu.Items.Add(blackoutItem);
+            menu.Items.Add(dimItem);
+            menu.Items.Add(dimLevelMenu);
             menu.Items.Add(screensMenu);
             menu.Items.Add("Turn screens fully off (any mouse move wakes them)", null, delegate { sleepTimer.Start(); });
             menu.Items.Add(new ToolStripSeparator());
             autostartItem.Click += delegate { Settings.Autostart = !Settings.Autostart; };
             menu.Items.Add(autostartItem);
             menu.Items.Add("Exit", null, delegate { ExitThread(); });
-            menu.Opening += delegate { autostartItem.Checked = Settings.Autostart; FillScreensMenu(); };
+            menu.Opening += delegate { RefreshMenu(); };
             return menu;
+        }
+
+        private void RefreshMenu()
+        {
+            blackoutItem.Checked = (blackouter.Mode == CoverMode.Blackout);
+            dimItem.Checked = (blackouter.Mode == CoverMode.Dim);
+            autostartItem.Checked = Settings.Autostart;
+            FillDimLevelMenu();
+            FillScreensMenu();
+        }
+
+        private void FillDimLevelMenu()
+        {
+            dimLevelMenu.DropDownItems.Clear();
+            foreach (int preset in Settings.DimPresets)
+            {
+                int level = preset;
+                ToolStripMenuItem item = new ToolStripMenuItem(level + "% dark");
+                item.Checked = (blackouter.DimLevel == level);
+                item.Click += delegate { PickDimLevel(level); };
+                dimLevelMenu.DropDownItems.Add(item);
+            }
+        }
+
+        private void PickDimLevel(int level)
+        {
+            Settings.DimLevel = level;
+            blackouter.SetDimLevel(level);
         }
 
         private void FillScreensMenu()
@@ -80,16 +127,23 @@ namespace Blackout
 
         private void OnHotkey(int id)
         {
-            if (id == HotkeyWindow.ToggleId) Toggle();
+            if (id == HotkeyWindow.ToggleId) Toggle(CoverMode.Blackout);
+            else if (id == HotkeyWindow.DimId) Toggle(CoverMode.Dim);
             else if (id == HotkeyWindow.EscapeId) blackouter.TurnOff();
         }
 
-        private void Toggle()
+        private void LeftClick()
         {
             if (blackouter.IsOn) { blackouter.TurnOff(); return; }
-            if (!blackouter.TurnOn())
+            Toggle(CoverMode.Blackout);
+        }
+
+        private void Toggle(CoverMode target)
+        {
+            if (blackouter.Mode == target) { blackouter.TurnOff(); return; }
+            if (!blackouter.TurnOn(target))
                 tray.ShowBalloonTip(4000, "No screens ticked",
-                    "Right-click this icon and tick at least one screen under 'Screens to black out'.", ToolTipIcon.Warning);
+                    "Right-click this icon and tick at least one screen under 'Screens to cover'.", ToolTipIcon.Warning);
         }
 
         private static Icon MakeIcon()

@@ -5,12 +5,15 @@ using Microsoft.Win32;
 
 namespace Blackout
 {
-    // Remembers which screens to leave alone and whether to start with Windows.
+    // Remembers which screens to leave alone, dim level, and whether to start with Windows.
     internal static class Settings
     {
         private const string AppKey = @"Software\BlackoutApp";
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string RunName = "Blackout";
+
+        public static readonly int[] DimPresets = { 70, 85, 92, 96 };
+        public const int DefaultDimLevel = 85;
 
         public static HashSet<string> LoadSkipped()
         {
@@ -29,6 +32,29 @@ namespace Blackout
         {
             using (RegistryKey key = Registry.CurrentUser.CreateSubKey(AppKey))
                 key.SetValue("SkippedScreens", string.Join("|", skipped));
+        }
+
+        public static int DimLevel
+        {
+            get
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(AppKey))
+                {
+                    object raw = key == null ? null : key.GetValue("DimLevel");
+                    if (raw is int)
+                    {
+                        int value = (int)raw;
+                        if (value >= 10 && value <= 99) return value;
+                    }
+                    return DefaultDimLevel;
+                }
+            }
+            set
+            {
+                int safe = (value >= 10 && value <= 99) ? value : DefaultDimLevel;
+                using (RegistryKey key = Registry.CurrentUser.CreateSubKey(AppKey))
+                    key.SetValue("DimLevel", safe, RegistryValueKind.DWord);
+            }
         }
 
         public static bool Autostart

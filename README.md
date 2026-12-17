@@ -12,13 +12,17 @@ webcam, so the glow from the screens does not light your face.
    not signed: click **More info**, then **Run anyway**.
 2. Press **Ctrl + Alt + B** to black out every screen and hide the mouse pointer.
 3. Press **Ctrl + Alt + B** again, or **Esc**, to bring everything back.
+4. Or press **Ctrl + Alt + D** to heavily dim your screens while still seeing
+   and clicking your apps normally (press **Ctrl + Alt + D** again to undim).
 
-A grey hint with the exit keys shows for 3 seconds, then the screens go fully
-black. Start your take after that.
+A grey hint with the exit keys shows for 3 seconds in blackout mode, then the
+screens go fully black. Start your take after that.
 
 Right-click the tray icon for more:
 
-- **Screens to black out**: untick a screen to leave it on (for a script, say).
+- **Dim screens**: heavy dim with click-through (`Ctrl + Alt + D`).
+- **Dim level**: pick **70%**, **85%** (default), **92%**, or **96%** dark.
+- **Screens to cover**: untick a screen to leave it on (for a script, say).
 - **Turn screens fully off**: real power-off. Any mouse move wakes them.
 - **Start with Windows**.
 
@@ -65,8 +69,8 @@ Blacks out the screens for about 6 seconds and checks they are pure black:
 ## Privacy and licence
 
 Blackout does not collect or send any data and never uses the internet. Its
-only saved settings (which screens to skip, and whether to start with Windows)
-stay on your computer.
+only saved settings (which screens to skip, your dim level, and whether to
+start with Windows) stay on your computer.
 
 Free and open source under the [MIT licence](LICENSE).
 

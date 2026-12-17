@@ -8,6 +8,7 @@ namespace Blackout
     {
         public const int ToggleId = 1;
         public const int EscapeId = 2;
+        public const int DimId = 3;
 
         public event Action<int> Pressed;
 
@@ -20,6 +21,12 @@ namespace Blackout
         {
             uint mods = Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT;
             return Native.RegisterHotKey(Handle, ToggleId, mods, Native.VK_B);
+        }
+
+        public bool RegisterDim()
+        {
+            uint mods = Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT;
+            return Native.RegisterHotKey(Handle, DimId, mods, Native.VK_D);
         }
 
         // Esc is only grabbed while the screens are black, as a safety exit.
@@ -43,6 +50,7 @@ namespace Blackout
         public void Dispose()
         {
             Native.UnregisterHotKey(Handle, ToggleId);
+            Native.UnregisterHotKey(Handle, DimId);
             Native.UnregisterHotKey(Handle, EscapeId);
             DestroyHandle();
         }

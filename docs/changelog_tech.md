@@ -1,5 +1,36 @@
 # Changelog (technical)
 
+## [1.1.0] - 2026-12-17
+
+### Files
+
+- `src/Native.cs`: added `VK_D`, `WS_EX_TRANSPARENT`, and `WS_EX_LAYERED`.
+- `src/HotkeyWindow.cs`: added `DimId` (`Ctrl + Alt + D`) registration and cleanup.
+- `src/Settings.cs`: added `DimPresets` (`70, 85, 92, 96`), `DefaultDimLevel`
+  (`85`), and `DimLevel` registry property (`HKCU\Software\BlackoutApp\DimLevel`,
+  `REG_DWORD`).
+- `src/BlackoutForm.cs`: added `opacity` and `clickThrough` parameters plus
+  `SetOpacity(double)` for live dim-level updates; applies `WS_EX_TRANSPARENT |
+  WS_EX_LAYERED` when `clickThrough` is true.
+- `src/Blackouter.cs`: added `CoverMode` (`Off`, `Blackout`, `Dim`),
+  `TurnOn(CoverMode)`, and `SetDimLevel(int)`; dim mode keeps the cursor
+  visible, skips `DeepBlack` and `Esc` capture, and still prevents display
+  sleep.
+- `src/TrayApp.cs`: added `Dim screens` (`Ctrl + Alt + D`) and `Dim level`
+  submenu; renamed `Screens to black out` to `Screens to cover`.
+- `src/AssemblyInfo.cs`: 1.1.0.
+- `tests/unit/dim-settings.test.ps1` and `tests/integration/dim-mode.test.ps1`
+  (new).
+
+### Interface changes
+
+- Registry: adds `DimLevel` (`REG_DWORD`) under `HKCU\Software\BlackoutApp`
+  (automatically removed by uninstall).
+
+### Migration
+
+- None. Existing installations default to `DimLevel = 85`.
+
 ## [1.0.1] - 2026-12-05
 
 ### Files
