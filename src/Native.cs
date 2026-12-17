@@ -14,10 +14,13 @@ namespace Blackout
         public const uint MOD_CONTROL = 0x2;
         public const uint MOD_NOREPEAT = 0x4000;
         public const uint VK_B = 0x42;
+        public const uint VK_D = 0x44;
         public const uint VK_ESCAPE = 0x1B;
 
         public const int WS_EX_TOPMOST = 0x8;
+        public const int WS_EX_TRANSPARENT = 0x20;
         public const int WS_EX_TOOLWINDOW = 0x80;
+        public const int WS_EX_LAYERED = 0x80000;
         public const int WS_EX_NOACTIVATE = 0x08000000;
 
         public const uint SWP_NOACTIVATE = 0x10;

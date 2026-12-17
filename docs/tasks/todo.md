@@ -1,67 +1,69 @@
-# Plan: Windows installer for Blackout (for princeapps.app)
+# Plan: Dim mode for Blackout
 
-Status: done, released as v1.0.0 on 2026-12-05.
+Status: done (v1.1.0, 2026-12-17).
 
 ## Why
 
-Blackout will be offered to other people on princeapps.app. A stranger needs a
-normal "download, click, done" setup, a Start menu entry and a clean uninstall.
-It also fixes a real weak spot: "Start with Windows" remembers where the .exe
-sits, so it breaks if someone runs it from Downloads and later moves it. An
-installer puts the .exe in one fixed place.
+Right now Blackout only does full black. While recording on webcam, sometimes
+you want to cut almost all screen glow from your face while still dimly seeing
+your script, recording controls, or notes — and still clicking and typing
+normally.
 
 ## Scope
 
-- [x] Give the app a version, in one place: `src/AssemblyInfo.cs`
-      (`AssemblyVersion`), starting at 1.0.0. Show it in the tray menu.
-- [x] Add an app icon file (`assets/app_icon.ico`) made from the tray icon
-      drawing, used for the .exe, the installer and the Start menu.
-- [x] `packaging/installer.iss` (Inno Setup 6, already on this PC), same style
-      as the other apps, but:
-  - installs for the current user only, so no admin prompt
-  - a "Start with Windows" tick-box in the setup (on by default)
-  - closes a running Blackout before updating or uninstalling
-  - uninstall removes the startup entry and the saved settings
-- [x] `docs/EULA.txt` shown in the setup (short, plain: free, no warranty).
-- [x] `packaging/build.ps1`: builds the .exe, then `Blackout-Setup.exe` in `dist/`.
-- [x] Changelogs (`docs/changelog_plain.md`, `docs/changelog_tech.md`) and README.
-- [x] Release: tag `v1.0.0`, attach `Blackout-Setup.exe` to a GitHub release.
+- [x] Add a **Dim screens** mode (`Ctrl + Alt + D`) alongside full **Black out
+      screens** (`Ctrl + Alt + B`).
+  - Pressing `Ctrl + Alt + D` toggles dim on and off.
+  - Pressing `Ctrl + Alt + B` while dimmed switches straight to full blackout
+    (and pressing `Ctrl + Alt + D` while blacked out switches straight to dim).
+  - Left-clicking the tray icon still toggles full blackout (and turns dim off
+    if dim is active).
+- [x] While dimmed, you can still click, type, and use `Esc` in your apps
+      normally (the dark cover lets mouse clicks pass straight through, keeps
+      the mouse pointer visible, and does not grab `Esc`).
+- [x] Add a **Dim level** submenu in the tray menu with four presets:
+      **70%**, **85%** (default), **92%**, and **96%** dark.
+  - Saved automatically in Windows settings (same place as skipped screens, so
+    uninstall still cleans it up).
+  - Changing the level while dim is already on updates the screen right away.
+- [x] Respect **Screens to cover** so unticked screens stay bright in both modes.
+- [x] Keep screens awake while dim is on (same as full blackout), and restore
+      normal sleep settings when turned off.
+- [x] Update the startup balloon tip and tray tooltip to mention both
+      `Ctrl + Alt + B` (blackout) and `Ctrl + Alt + D` (dim).
+- [x] Bump version to `1.1.0` in `src/AssemblyInfo.cs`, update
+      `docs/changelog_plain.md`, `docs/changelog_tech.md`, and `README.md`.
+- [x] Rebuild `Blackout.exe` and `dist/Blackout-Setup.exe`.
 
 ## Non-goals
 
-- The princeapps.app page itself (separate task in the `princeapps` repo).
-- Code signing (see open questions).
-- Auto-update, licence keys, payment.
-- Any change to how blackout itself works.
+- Custom slider / popup window for picking any percentage (presets keep the app
+  simple and tray-only).
+- Changing how full blackout works (`Ctrl + Alt + B`, 3-second hint, deep black,
+  `Esc` to exit).
+- Separate per-screen dim levels.
 
-## Tests
+## How it will be tested
 
-- `tests/unit/version-single-source.test.ps1`: the version in
-  `AssemblyInfo.cs`, `installer.iss` and both changelogs match.
-- `tests/integration/installer-roundtrip.test.ps1`: silent install to a temp
-  folder, check the .exe, the uninstall entry and the startup entry exist;
-  silent uninstall, check all three are gone and no settings are left behind.
-- Existing `tests/integration/blackout-covers.test.ps1` still passes.
-- By hand once: run the setup with clicks, sign out and in, confirm it starts.
-
-## Open questions (answered 2026-12-05: free; ship unsigned; public GitHub release)
-
-1. Free or paid? The plan assumes free.
-2. Signing: without a paid code-signing certificate, Windows shows a blue
-   "Windows protected your PC" warning on first run. Ship unsigned for now?
-3. Is the GitHub repo public? The download link needs a public home (a public
-   GitHub release, or the file hosted by the website).
+- `tests/unit/version-single-source.test.ps1`: version `1.1.0` matches across
+  `AssemblyInfo.cs`, `installer.iss`, and both changelogs.
+- `tests/unit/dim-settings.test.ps1`: dim level saves, loads, and falls back to
+  default (85%) cleanly without leaving test data in the Registry.
+- `tests/integration/blackout-covers.test.ps1`: existing full-blackout test
+  still passes.
+- `tests/integration/dim-mode.test.ps1`: turns dim on with `Ctrl + Alt + D`,
+  checks the screen gets much darker (not pure black, not full brightness),
+  checks `Esc` does not turn dim off, checks `Ctrl + Alt + D` brings full
+  brightness back.
+- `tests/integration/installer-roundtrip.test.ps1`: verify install and clean
+  uninstall still pass.
 
 ## Review
 
-- Built as planned. All three tests pass (version, install and uninstall
-  round trip, screen cover).
-- Change from the plan: the installer has no version typed in at all. The build
-  script reads it from `src/AssemblyInfo.cs` and passes it in, so there is truly
-  one place to edit.
-- The round-trip test uses its own install ID and a temp folder, and puts the
-  PC's own startup entry and settings back, so it is safe to run on a PC that
-  has Blackout installed for real.
-- Not tested by a machine: clicking through the setup by hand, and a real
-  sign-out and sign-in.
-- Left open: code signing (SmartScreen warning), and the princeapps.app page.
+- Built as planned. Dim mode uses click-through semi-transparent covers
+  (`WS_EX_TRANSPARENT | WS_EX_LAYERED`) so it works identically whether all
+  screens or only some screens are ticked, keeps the mouse pointer visible and
+  clicks passing straight through, and leaves `Esc` untouched.
+- Unit and integration tests verified: version single-source, dim settings
+  persistence/validation, dim mode brightness & `Esc` pass-through, full
+  blackout coverage, and installer round-trip.

@@ -4,24 +4,27 @@ using System.Windows.Forms;
 
 namespace Blackout
 {
-    // One pure-black window that covers one screen. It never takes focus,
-    // so the recording app keeps working underneath.
+    // One black window that covers one screen (solid for blackout, or
+    // semi-transparent and click-through for dim). Never takes focus.
     internal sealed class BlackoutForm : Form
     {
         private readonly Timer hintTimer = new Timer();
         private readonly Timer topTimer = new Timer();
         private readonly Rectangle target;
+        private readonly bool clickThrough;
         private string hint;
 
-        public BlackoutForm(Rectangle bounds, string hintText)
+        public BlackoutForm(Rectangle bounds, string hintText, double opacity, bool clickThrough)
         {
             target = bounds;
             hint = hintText;
+            this.clickThrough = clickThrough;
             AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             Bounds = bounds;
             BackColor = Color.Black;
+            Opacity = opacity;
             ShowInTaskbar = false;
             TopMost = true;
             DoubleBuffered = true;
@@ -31,6 +34,11 @@ namespace Blackout
             // cover, so keep pushing it back to the very top.
             topTimer.Interval = 250;
             topTimer.Tick += delegate { StayOnTop(); };
+        }
+
+        public void SetOpacity(double opacity)
+        {
+            Opacity = opacity;
         }
 
         private void StayOnTop()
@@ -50,6 +58,7 @@ namespace Blackout
             {
                 CreateParams cp = base.CreateParams;
                 cp.ExStyle |= Native.WS_EX_TOPMOST | Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE;
+                if (clickThrough) cp.ExStyle |= Native.WS_EX_TRANSPARENT | Native.WS_EX_LAYERED;
                 return cp;
             }
         }
